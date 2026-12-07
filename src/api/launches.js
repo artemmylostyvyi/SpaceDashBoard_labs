@@ -1,15 +1,22 @@
 const API_BASE = 'https://ll.thespacedevs.com/2.3.0'
 
-function buildUrl({ year, limit }) {
+const DEFAULT_ORDERING = '-net'
+
+function buildUrl({ year, limit = 50, search = '', ordering = DEFAULT_ORDERING }) {
   const start = `${year}-01-01T00:00:00Z`
   const end = `${year}-12-31T23:59:59Z`
   const params = new URLSearchParams({
     mode: 'normal',
-    ordering: '-net',
+    ordering,
     limit: String(limit),
     net__gte: start,
     net__lte: end,
   })
+
+  const trimmedSearch = search.trim()
+  if (trimmedSearch) {
+    params.set('search', trimmedSearch)
+  }
 
   return `${API_BASE}/launches/?${params.toString()}`
 }
@@ -39,12 +46,23 @@ function normalizeLaunch(raw) {
   }
 }
 
+function filterByCategory(missions, category) {
+  if (!category || category === 'all') return missions
+
+  return missions.filter((mission) => mission.category === category)
+}
+
 export async function fetchLaunches({
   year = new Date().getFullYear(),
-  limit = 60,
+  limit = 50,
+  search = '',
+  ordering = DEFAULT_ORDERING,
+  category = 'all',
   signal,
 } = {}) {
-  const response = await fetch(buildUrl({ year, limit }), { signal })
+  const response = await fetch(buildUrl({ year, limit, search, ordering }), {
+    signal,
+  })
 
   if (!response.ok) {
     throw new Error(`API request failed with status ${response.status}`)
@@ -54,7 +72,7 @@ export async function fetchLaunches({
   const missions = (payload.results ?? []).map(normalizeLaunch)
 
   return {
-    missions,
+    missions: filterByCategory(missions, category),
     totalThisYear: payload.count ?? missions.length,
   }
 }
