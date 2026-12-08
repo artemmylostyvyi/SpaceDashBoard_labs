@@ -7,13 +7,11 @@ const statusStyles = {
   failure: 'bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300',
 }
 
-export default function MissionRow({ mission, isSelected, onSelect }) {
+export default function MissionRow({ mission, onSelect }) {
   return (
     <tr
       onClick={() => onSelect(mission.id)}
-      className={`cursor-pointer border-t border-slate-100 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50 ${
-        isSelected ? 'bg-indigo-50 dark:bg-indigo-500/10' : ''
-      }`}
+      className="cursor-pointer border-t border-slate-100 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50"
     >
       <td className="px-4 py-3">
         <p className="font-semibold text-slate-800 dark:text-slate-100">

@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import MissionDrilldown from '../MissionDrilldown/MissionDrilldown'
+import { useNavigate } from 'react-router-dom'
 import MissionRow from './MissionRow'
 
 const skeletonRows = [
@@ -11,10 +10,7 @@ const skeletonRows = [
 ]
 
 export default function MissionTable({ missions, loading, error, onRetry }) {
-  const [selectedId, setSelectedId] = useState(null)
-
-  const selectedMission =
-    missions.find((mission) => mission.id === selectedId) ?? null
+  const navigate = useNavigate()
 
   const headerText = loading
     ? 'Loading launches…'
@@ -56,34 +52,26 @@ export default function MissionTable({ missions, loading, error, onRetry }) {
           No launches match the current filters.
         </p>
       ) : (
-        <>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-140 text-left text-sm">
-              <thead className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                <tr>
-                  <th className="px-4 py-2 font-semibold">Mission</th>
-                  <th className="px-4 py-2 font-semibold">Date</th>
-                  <th className="px-4 py-2 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {missions.map((mission) => (
-                  <MissionRow
-                    key={mission.id}
-                    mission={mission}
-                    isSelected={mission.id === selectedId}
-                    onSelect={setSelectedId}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <MissionDrilldown
-            mission={selectedMission}
-            onClose={() => setSelectedId(null)}
-          />
-        </>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-140 text-left text-sm">
+            <thead className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
+              <tr>
+                <th className="px-4 py-2 font-semibold">Mission</th>
+                <th className="px-4 py-2 font-semibold">Date</th>
+                <th className="px-4 py-2 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {missions.map((mission) => (
+                <MissionRow
+                  key={mission.id}
+                  mission={mission}
+                  onSelect={(id) => navigate(`/mission/${id}`)}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   )

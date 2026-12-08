@@ -1,4 +1,5 @@
 import { Controller } from 'react-hook-form'
+import { useFilters } from '../../context/FiltersContext'
 
 const categoryOptions = [
   { value: 'all', label: 'All missions' },
@@ -26,7 +27,9 @@ const labelClassName =
 const controlClassName =
   'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none transition focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
 
-export default function FilterPanel({ control, onReset }) {
+export default function FilterPanel() {
+  const { control, reset } = useFilters()
+
   return (
     <form
       onSubmit={(event) => event.preventDefault()}
@@ -41,7 +44,7 @@ export default function FilterPanel({ control, onReset }) {
         </div>
         <button
           type="button"
-          onClick={onReset}
+          onClick={() => reset()}
           className="w-fit rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           Reset filters

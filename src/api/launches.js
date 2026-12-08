@@ -76,3 +76,38 @@ export async function fetchLaunches({
     totalThisYear: payload.count ?? missions.length,
   }
 }
+
+function normalizeLaunchDetails(raw) {
+  const base = normalizeLaunch(raw)
+
+  return {
+    ...base,
+    rocket: raw.rocket?.configuration?.full_name ?? base.rocket,
+    rocketFamily: raw.rocket?.configuration?.family ?? '',
+    padLocation: raw.pad?.location?.name ?? '',
+    padCountry: raw.pad?.country?.name ?? '',
+    agencyCountry: raw.launch_service_provider?.country?.name ?? '',
+    missionType: raw.mission?.type ?? 'Unknown type',
+    description: raw.mission?.description ?? '',
+    orbit: raw.mission?.orbit?.name ?? 'Unknown orbit',
+    orbitAbbrev: raw.mission?.orbit?.abbrev ?? '',
+    windowStart: raw.window_start ?? raw.net,
+    windowEnd: raw.window_end ?? raw.net,
+    probability: raw.probability ?? null,
+    program: raw.program?.[0]?.name ?? '—',
+  }
+}
+
+export async function fetchLaunch({ id, signal } = {}) {
+  const response = await fetch(`${API_BASE}/launches/${id}/`, { signal })
+
+  if (response.status === 404) {
+    return null
+  }
+
+  if (!response.ok) {
+    throw new Error(`API request failed with status ${response.status}`)
+  }
+
+  return normalizeLaunchDetails(await response.json())
+}
